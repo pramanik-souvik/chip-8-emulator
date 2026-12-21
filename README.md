@@ -1,88 +1,98 @@
 # CHIP-8 Emulator
 
-A CHIP-8 emulator written in **C++17** using **SDL2**. Play classic CHIP-8 games like Pong, Tetris, and Space Invaders directly on your computer.
+> Forked from [JamesGriffin/CHIP-8-Emulator](https://github.com/JamesGriffin/CHIP-8-Emulator) by James Griffin. The original emulator, its ROM set and the Pong and Space Invaders screenshots come from that project. This fork reorganises the code for C++17, moves the SDL2 window and input handling into a separate `Display` class, builds with CMake through `pkg-config`, adds an interactive ROM picker and adds more ROMs.
 
-## Interface and ScreenShots
+![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus&logoColor=white)
+![SDL2](https://img.shields.io/badge/SDL-2-1d4ed8)
+![CMake](https://img.shields.io/badge/CMake-3.10%2B-064F8C?logo=cmake&logoColor=white)
+![License](https://img.shields.io/badge/license-GPL--2.0-blue.svg)
 
-![Interfce](doc/screenshots/interface.png "Interface")  
-*Interface*
+An emulator for CHIP-8, the interpreted language Joseph Weisbecker designed in the mid-1970s for the COSMAC VIP and Telmac 1800. It runs the standard 35-opcode instruction set, draws the 64 x 32 monochrome display with SDL2 at 10x scale, and maps the 16-key hex keypad onto a normal keyboard.
 
-![CHIP8](doc/screenshots/CHIP8.png "CHIP8")  
-*CHIP8*
-
-![Tank](doc/screenshots/tank.png "Tank")  
-*Tank*
-
-![Space Invaders](doc/screenshots/invaders.png "Space Invaders")  
-*Space Invaders*
-
-![Pong](doc/screenshots/pong.png "Pong")  
-*Pong*
-
-CHIP-8 is an interpreted programming language developed by **Joseph Weisbecker** in the mid-1970s for 8-bit microcomputers such as the COSMAC VIP and Telmac 1800. It simplifies game programming by providing a virtual machine to run programs.
-
-This emulator fully implements the CHIP-8 CPU (~35 opcodes), graphics, input, and timers using SDL2.
+<p align="center">
+  <img src="doc/screenshots/invaders.png" width="45%" alt="Space Invaders">
+  <img src="doc/screenshots/pong.png" width="45%" alt="Pong">
+</p>
+<p align="center">
+  <img src="doc/screenshots/tank.png" width="45%" alt="Tank">
+  <img src="doc/screenshots/CHIP8.png" width="45%" alt="CHIP-8 logo ROM">
+</p>
 
 ## Features
 
-- Full CHIP-8 CPU emulation
-- 64x32 monochrome display with SDL2
-- 16-key hexadecimal input mapped to your keyboard
-- Delay and sound timers
-- Load and run `.ch8` ROM files
-- Simple and modular C++17 code structure for easy extension
+- CPU with 4 KB memory, 16 registers, a 16-level stack, and delay and sound timers
+- 64 x 32 display rendered with SDL2
+- 16-key keypad mapped to `1-4`, `Q-R`, `A-F`, `Z-V`
+- Run a ROM by path, or pick one from a numbered list of the `.ch8` files in `roms/`
+- About 10 instructions per frame at roughly 60 frames per second
+- Over 100 public-domain ROMs included in `roms/`
 
-## Requirements
+There is no audio. The sound timer counts down, but nothing beeps.
 
-- **C++17** compiler  
-- **SDL2**  
-- **CMake**
+## Build
 
-### Installing SDL2 on macOS
+Requires a C++17 compiler, CMake 3.10 or later, `pkg-config` and SDL2.
 
 ```bash
-brew install sdl2
+# macOS
+brew install cmake pkg-config sdl2
+
+# Debian / Ubuntu
+sudo apt-get install build-essential cmake pkg-config libsdl2-dev
 ```
 
-### Building 
 ```bash
-git clone <[https://github.com/pramanik-souvik/chip-8-emulator]>
+git clone https://github.com/pramanik-souvik/chip-8-emulator.git
 cd chip-8-emulator
-
-mkdir build
-cd build
+mkdir build && cd build
 cmake ..
 make
 ```
 
-### Running
+## Run
+
+Run from inside `build/`, because the ROM picker looks in `../roms`.
+
 ```bash
-# Run emulator and select ROM interactively
+# choose a ROM from a numbered list
 ./chip8
 
-# Or run with a specific ROM
-./chip8 ../roms/demos/Maze.ch8
+# or pass a ROM directly
+./chip8 "../roms/Pong (1 player).ch8"
 ```
 
-### KeyBoard Mapping
-```bash
-1 2 3 C      1 2 3 4
-4 5 6 D      Q W E R
-7 8 9 E      A S D F
-A 0 B F      Z X C V
+Press Esc to quit.
+
+## Keyboard mapping
+
+```
+CHIP-8 keypad      Keyboard
+1 2 3 C            1 2 3 4
+4 5 6 D            Q W E R
+7 8 9 E            A S D F
+A 0 B F            Z X C V
 ```
 
-Press **ESC** to quit the emulator.
+## Project structure
 
-## ROMs
-
-This emulator supports standard CHIP-8 ROMs. You can download additional ROMs from:
-
-[chip8-roms GitHub Repository](https://github.com/dmatlack/chip8)
-
-Thanks to **David Matlack** and contributors for providing these ROMs.
+```
+chip-8-emulator/
+├── CMakeLists.txt
+├── src/
+│   ├── main.cpp      # ROM selection and the main loop
+│   ├── chip8.cpp/.h  # CPU, memory, timers and opcode decoding
+│   └── display.cpp/.h # SDL2 window, rendering and keyboard input
+├── roms/             # CHIP-8 programs
+└── doc/screenshots/
+```
 
 ## References
 
-- [How to Write a CHIP-8 Emulator](http://www.multigesture.net/articles/how-to-write-an-emulator-chip-8-interpreter/)  
-- [CHIP-8 on Wikipedia](http://en.wikipedia.org/wiki/CHIP-8)
+- [How to write an emulator (CHIP-8 interpreter)](http://www.multigesture.net/articles/how-to-write-an-emulator-chip-8-interpreter/)
+- [CHIP-8 on Wikipedia](https://en.wikipedia.org/wiki/CHIP-8)
+
+## Credits and license
+
+Original emulator by [James Griffin](https://github.com/JamesGriffin/CHIP-8-Emulator). ROMs are by their respective authors, as named in the file names. More ROMs are collected in [dmatlack/chip8](https://github.com/dmatlack/chip8). Changes in this fork by Souvik Pramanik ([@pramanik-souvik](https://github.com/pramanik-souvik)).
+
+Released under the [GNU GPL v2](LICENSE), the same license as the upstream project.
